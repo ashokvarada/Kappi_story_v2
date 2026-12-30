@@ -13,11 +13,98 @@
   var STORAGE_KEY = "kaapi_seen_chapter_stories_v1";
   var TOTAL_KM = 630;
 
-  var SCENE_IMAGES = [
-    "./assets/chapter_scene_journey.jpg",
-    "./assets/chapter_scene_excited.jpg",
-    "./assets/chapter_scene_horizon.jpg"
-  ];
+  var CITY_ART = {
+    1: {
+      src: "./assets/chapter_scene_journey.jpg",
+      alt: "Smiling girl carrying steaming brass filter kaapi through Hyderabad dawn lanes past a temple cow and flower cart"
+    },
+    2: {
+      src: "./assets/chapter_02_suryapet.jpg",
+      alt: "Girl walking along a Suryapet highway dhaba under cool banyan shade past a resting temple cow and wooden plank bridge"
+    },
+    3: {
+      src: "./assets/chapter_03_vijayawada.jpg",
+      alt: "Girl smiling beside the sparkling Krishna river in Vijayawada as a brass kaapi tumbler glides along an overhead wire past a marigold cart"
+    },
+    4: {
+      src: "./assets/chapter_04_guntur.jpg",
+      alt: "Girl holding a tin-lidded brass kaapi tumbler in a sunlit Guntur courtyard overflowing with crimson chillies, sun awnings, and a playful dog"
+    },
+    5: {
+      src: "./assets/chapter_05_ongole.jpg",
+      alt: "Girl ringing a brass temple bell beside a carved Ongole granite gate as a garlanded white bull steps aside near a Filter Kaapi stall"
+    },
+    6: {
+      src: "./assets/chapter_06_nellore.jpg",
+      alt: "Girl walking across emerald Nellore paddy bunds past gleaming puddles, rising white egrets, and a bright turquoise cycle rickshaw"
+    },
+    7: {
+      src: "./assets/chapter_07_pulicat.jpg",
+      alt: "Girl crossing a Pulicat lagoon jetty past rosy salt waters, soaring pink flamingos, a brass sluice valve wheel, and a cheeky monkey"
+    },
+    8: {
+      src: "./assets/chapter_08_tada.jpg",
+      alt: "Girl smiling atop crooked Tada border rooftops beside a rotating brass dial as a glowing optical bridge snaps together across terraces"
+    },
+    9: {
+      src: "./assets/chapter_09_ennore.jpg",
+      alt: "Girl beaming along the Ennore coastal harbor overpass above autos and evening commuters, looking out toward Chennai's glowing skyline"
+    },
+    10: {
+      src: "./assets/chapter_10_chennai.jpg",
+      alt: "Girl climbing a golden garlanded coastal staircase in Chennai overlooking Marina Beach sunrise waves and a distant temple gopuram"
+    }
+  };
+
+  var SCENE_2_BY_CHAPTER = {
+    2: {
+      src: "./assets/chapter_scene_excited.jpg",
+      alt: "Close-up of the beaming girl cradling her steaming brass kaapi under a South Indian arch lit with golden bokeh"
+    },
+    3: {
+      src: "./assets/story_beat_adventure_1798517017642-Dz5LImRE.jpg",
+      alt: "Smiling girl holding her steaming brass kaapi beside a sunlit arched window ready for the next leg"
+    },
+    4: {
+      src: "./assets/chapter_scene_excited.jpg",
+      alt: "Girl beaming warmly with her steaming brass kaapi protected from swirling spice winds"
+    },
+    5: {
+      src: "./assets/story_beat_adventure_1798517017642-Dz5LImRE.jpg",
+      alt: "Girl grinning excitedly beside her brass kettle as the halfway mark glows ahead"
+    },
+    6: {
+      src: "./assets/chapter_scene_horizon.jpg",
+      alt: "Girl smiling from a breezy coastal terrace as white egrets and pink flamingos soar across the sunrise sky"
+    },
+    7: {
+      src: "./assets/chapter_scene_excited.jpg",
+      alt: "Girl beaming brightly under a warm glowing arch, cradling her steaming kaapi with less than 100 km left"
+    },
+    8: {
+      src: "./assets/chapter_scene_horizon.jpg",
+      alt: "Girl gazing joyfully toward the coastal horizon with soaring birds and gleaming morning water"
+    },
+    9: {
+      src: "./assets/story_beat_adventure_1798517017642-Dz5LImRE.jpg",
+      alt: "Girl grinning happily on the final morning before reaching Chennai"
+    },
+    10: {
+      src: "./assets/intro_cover_chibi_1798504424569-CDkq4koH.jpg",
+      alt: "Girl bringing the steaming brass filter kaapi all the way from Hyderabad to him in Chennai"
+    }
+  };
+
+  function getChapterScenes(chapterNum) {
+    var prev = CITY_ART[chapterNum - 1] || CITY_ART[1];
+    var mid = SCENE_2_BY_CHAPTER[chapterNum] || SCENE_2_BY_CHAPTER[2];
+    var next = CITY_ART[chapterNum] || CITY_ART[10];
+    return [
+      { src: prev.src, alt: prev.alt, cls: "kcs-scene-1" },
+      { src: mid.src, alt: mid.alt, cls: "kcs-scene-2" },
+      { src: next.src, alt: next.alt, cls: "kcs-scene-3" }
+    ];
+  }
 
   var STORIES = {
     2: {
@@ -188,10 +275,11 @@
     return !seen[String(chapterNum)];
   }
 
-  function preloadImages() {
-    for (var i = 0; i < SCENE_IMAGES.length; i++) {
+  function preloadImages(chapterNum) {
+    var scenes = getChapterScenes(chapterNum);
+    for (var i = 0; i < scenes.length; i++) {
       var img = new Image();
-      img.src = SCENE_IMAGES[i];
+      img.src = scenes[i].src;
     }
   }
 
@@ -239,7 +327,7 @@
 
     markSeen(chapterNum);
     close();
-    preloadImages();
+    preloadImages(chapterNum);
 
     var sceneIndex = 0;
     var dismissed = false;
@@ -250,23 +338,7 @@
     root.setAttribute("aria-modal", "true");
     root.setAttribute("aria-label", "Chapter " + data.roman + " Story: " + data.city);
 
-    var scenesMeta = [
-      {
-        src: SCENE_IMAGES[0],
-        alt: "Smiling girl carrying steaming brass filter kaapi past a garlanded temple cow, flower cart, and playful street dog",
-        cls: "kcs-scene-1"
-      },
-      {
-        src: SCENE_IMAGES[1],
-        alt: "Close-up of the beaming girl cradling her steaming brass kaapi under a South Indian arch lit with golden bokeh",
-        cls: "kcs-scene-2"
-      },
-      {
-        src: SCENE_IMAGES[2],
-        alt: "Girl looking over a coastal South Indian terrace at sunrise as white egrets and pink flamingos fly above the lagoon",
-        cls: "kcs-scene-3"
-      }
-    ];
+    var scenesMeta = getChapterScenes(chapterNum);
 
     var layersHtml = "";
     for (var i = 0; i < scenesMeta.length; i++) {
