@@ -399,9 +399,51 @@
 
   function enhanceLevels(levels) {
     if (!Array.isArray(levels)) return levels;
+    var packMap = null;
+    if (Array.isArray(window.__KAAPI_LEVEL_PACK) && window.__KAAPI_LEVEL_PACK.length > 0) {
+      packMap = Object.create(null);
+      for (var pi = 0; pi < window.__KAAPI_LEVEL_PACK.length; pi++) {
+        var pl = window.__KAAPI_LEVEL_PACK[pi];
+        if (pl && pl.id) packMap[pl.id] = pl;
+      }
+    }
     for (var idx = 0; idx < levels.length; idx++) {
       var lvl = levels[idx];
       if (!lvl || lvl._streetEnhanced) continue;
+      if (packMap && packMap[lvl.id]) {
+        var ov = packMap[lvl.id];
+        lvl.title = ov.title;
+        lvl.cols = ov.cols;
+        lvl.rows = ov.rows;
+        lvl.start = ov.start;
+        lvl.goal = ov.goal;
+        lvl.heatBudget = ov.heatBudget;
+        lvl.optimalMoves = ov.optimalMoves;
+        lvl.sunCycleEnabled = !!ov.sunCycleEnabled;
+        lvl.sunInitialStep = ov.sunInitialStep;
+        lvl.weatherChilliCycle = !!ov.weatherChilliCycle;
+        lvl.echoEnabled = !!ov.echoEnabled;
+        lvl.hasHostAtGoal = !!ov.hasHostAtGoal;
+        lvl.tiles = ov.tiles;
+        lvl.levers = ov.levers || [];
+        lvl.bridges = ov.bridges || [];
+        lvl.wires = ov.wires || [];
+        lvl.opticalBridges = ov.opticalBridges || [];
+        lvl.autos = ov.autos || [];
+        lvl.aunties = ov.aunties || [];
+        lvl.creatures = ov.creatures || [];
+        lvl.dogs = ov.dogs || [];
+        lvl.cows = ov.cows || [];
+        lvl.monkeys = ov.monkeys || [];
+        lvl.cycles = ov.cycles || [];
+        lvl.flowerCarts = ov.flowerCarts || [];
+        if (ov.miniInteraction) lvl.miniInteraction = ov.miniInteraction;
+        else delete lvl.miniInteraction;
+        if (ov.garlandSpan) lvl.garlandSpan = ov.garlandSpan;
+        else delete lvl.garlandSpan;
+        lvl._streetEnhanced = true;
+        continue;
+      }
       lvl._streetEnhanced = true;
       lvl.dogs = lvl.dogs || [];
       lvl.cows = lvl.cows || [];
@@ -849,18 +891,178 @@
         m.emissiveIntensity = emInt || 0;
       }
     };
-    set(mats.autoYellow, POP.autoYellow, 0.42, 0.1, 0x000000, 0);
-    set(mats.autoGreen, POP.autoEmerald, 0.48, 0.1, 0x000000, 0);
-    set(mats.crimson, POP.chilliRed, 0.52, 0.04, 0x000000, 0);
-    set(mats.mintTeal, POP.kaapiTeal, 0.48, 0.08, 0x000000, 0);
-    set(mats.marigold, POP.flowerMarigold, 0.56, 0.04, 0x000000, 0);
-    set(mats.marigoldDeep, POP.biryaniCopper, 0.54, 0.08, 0x000000, 0);
-    set(mats.brass, POP.bellYellow, 0.28, 0.72, 0x000000, 0);
-    set(mats.brassDark, 0x4b3f36, 0.52, 0.45, 0x000000, 0);
-    set(mats.flamingoPink, 0xff80c0, 0.54, 0.02, 0x000000, 0);
-    set(mats.foliage, POP.banyanEmerald, 0.62, 0.02, 0x000000, 0);
-    set(mats.foliageLight, POP.banyanLime, 0.6, 0.02, 0x000000, 0);
+    set(mats.autoYellow, 0xffe629, 0.36, 0.14, 0xffc800, 0.22);
+    set(mats.autoGreen, 0x18cc78, 0.42, 0.14, 0x0ea85e, 0.18);
+    set(mats.crimson, 0xff4b3e, 0.42, 0.08, 0xff2b1f, 0.22);
+    set(mats.mintTeal, 0x2de8d4, 0.38, 0.12, 0x16c2b0, 0.22);
+    set(mats.marigold, 0xffb300, 0.44, 0.06, 0xff9800, 0.22);
+    set(mats.marigoldDeep, 0xff7b29, 0.44, 0.1, 0xff5a00, 0.18);
+    set(mats.brass, 0xffdc4d, 0.24, 0.72, 0xffbb1c, 0.26);
+    set(mats.brassDark, 0x3b4861, 0.44, 0.48, 0x1f365c, 0.12);
+    set(mats.flamingoPink, 0xff5eb3, 0.44, 0.04, 0xff2d95, 0.24);
+    set(mats.foliage, 0x3ee07c, 0.54, 0.02, 0x1cb857, 0.14);
+    set(mats.foliageLight, 0x8ef768, 0.5, 0.02, 0x5ad433, 0.14);
+    set(mats.auntyMagenta, 0xf2409d, 0.46, 0.06, 0xd41c7b, 0.2);
     return mats;
+  }
+
+  // Adds vibrant pop-up color frames, base rings, and beacon highlights to EVERY interactive element
+  function decorateLevelInteractives(T, level, gridToWorld, levelGroup) {
+    if (!T || !level || !gridToWorld || !levelGroup) return;
+
+    function addRing(x, y, z, innerR, outerR, color, opacity) {
+      var m = new T.Mesh(
+        new T.Ring(innerR, outerR, 28),
+        new T.BasicMat({ color: color, transparent: true, opacity: opacity == null ? 0.88 : opacity, depthWrite: false, side: 2 })
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(x, y, z);
+      levelGroup.add(m);
+      return m;
+    }
+
+    function addSquareFrame(x, y, z, size, thick, color, opacity) {
+      var g = new T.Group();
+      var mat = new T.BasicMat({ color: color, transparent: true, opacity: opacity == null ? 0.92 : opacity, depthWrite: false });
+      var half = size / 2;
+      var h = 0.022;
+      var barH = new T.Box(size, h, thick);
+      var barV = new T.Box(thick, h, size);
+      var n = new T.Mesh(barH, mat); n.position.set(0, 0, -half + thick / 2); g.add(n);
+      var s = new T.Mesh(barH, mat); s.position.set(0, 0, half - thick / 2); g.add(s);
+      var w = new T.Mesh(barV, mat); w.position.set(-half + thick / 2, 0, 0); g.add(w);
+      var e = new T.Mesh(barV, mat); e.position.set(half - thick / 2, 0, 0); g.add(e);
+      g.position.set(x, y, z);
+      levelGroup.add(g);
+      return g;
+    }
+
+    function addCornerBeacons(x, y, z, offset, color) {
+      var mat = makeMat(T, color, 0.25, 0.35, color, 0.55);
+      var geo = new T.Sphere(0.055, 8, 8);
+      var corners = [[-offset, -offset], [offset, -offset], [-offset, offset], [offset, offset]];
+      for (var i = 0; i < corners.length; i++) {
+        var b = new T.Mesh(geo, mat);
+        b.position.set(x + corners[i][0], y, z + corners[i][1]);
+        levelGroup.add(b);
+      }
+    }
+
+    var tiles = level.tiles || [];
+    for (var i = 0; i < tiles.length; i++) {
+      var t = tiles[i];
+      if (!t || t.kind === "void" || t.kind === "wall" || t.kind === "decor") continue;
+      var wp = gridToWorld(t.x, t.z, t.elevation || 0);
+      var py = wp.y + 0.036;
+
+      // Start & Goal pop-up landmark pads
+      if (t.kind === "start") {
+        addRing(wp.x, py, wp.z, 0.32, 0.44, 0x26f0aa, 0.92);
+        addRing(wp.x, py + 0.004, wp.z, 0.22, 0.27, 0xa8ffdf, 0.72);
+      } else if (t.kind === "goal") {
+        addRing(wp.x, py, wp.z, 0.34, 0.47, 0xffd12b, 0.96);
+        addSquareFrame(wp.x, py + 0.004, wp.z, 0.92, 0.06, 0xffe670, 0.9);
+        addCornerBeacons(wp.x, wp.y + 0.08, wp.z, 0.42, 0xffcf2e);
+      }
+
+      // Kaapi Lever
+      if (t.kind === "lever") {
+        addSquareFrame(wp.x, py, wp.z, 0.9, 0.065, 0x3f8cff, 0.95);
+        addRing(wp.x, py + 0.005, wp.z, 0.28, 0.41, 0xffd942, 0.92);
+        addCornerBeacons(wp.x, wp.y + 0.07, wp.z, 0.4, 0x5ba8ff);
+      }
+
+      // Raiseable Bridges
+      if (t.kind === "bridge") {
+        addSquareFrame(wp.x, py, wp.z, 0.94, 0.065, 0x5b9bff, 0.92);
+        addCornerBeacons(wp.x, wp.y + 0.06, wp.z, 0.42, 0xffd942);
+      }
+
+      // Track lanes (Taxi Yellow high-visibility strips)
+      if (t.kind === "track") {
+        addSquareFrame(wp.x, wp.y + 0.025, wp.z, 0.96, 0.032, 0xffdc2e, 0.42);
+      }
+
+      // Surface-based interactive tiles
+      if (t.surface === "fragile") {
+        addSquareFrame(wp.x, py, wp.z, 0.92, 0.072, 0xff6136, 0.96);
+        addCornerBeacons(wp.x, wp.y + 0.06, wp.z, 0.41, 0xff9259);
+      } else if (t.surface === "pedestal") {
+        addSquareFrame(wp.x, py, wp.z, 0.9, 0.055, 0x2ef0d6, 0.92);
+        addRing(wp.x, py + 0.005, wp.z, 0.3, 0.41, 0x99fff0, 0.85);
+      } else if (t.surface === "wire") {
+        addRing(wp.x, py, wp.z, 0.27, 0.42, 0x2ceeff, 0.95);
+        addSquareFrame(wp.x, py + 0.004, wp.z, 0.9, 0.055, 0x3ef2ff, 0.85);
+      } else if (t.surface === "plate") {
+        addSquareFrame(wp.x, py, wp.z, 0.92, 0.065, 0x6f8cff, 0.94);
+        addRing(wp.x, py + 0.006, wp.z, 0.33, 0.44, 0xffde38, 0.96);
+      } else if (t.surface === "bell") {
+        addRing(wp.x, py, wp.z, 0.33, 0.45, 0xffcf26, 0.95);
+        addRing(wp.x, py + 0.005, wp.z, 0.19, 0.25, 0xfff099, 0.82);
+      } else if (t.surface === "sunPulley") {
+        addRing(wp.x, py, wp.z, 0.32, 0.45, 0xffb11a, 0.95);
+        addCornerBeacons(wp.x, wp.y + 0.07, wp.z, 0.4, 0xffe042);
+      } else if (t.surface === "opticalKnob") {
+        addSquareFrame(wp.x, py, wp.z, 0.92, 0.065, 0x8a75ff, 0.95);
+        addRing(wp.x, py + 0.006, wp.z, 0.3, 0.42, 0x3af0ea, 0.92);
+      } else if (t.surface === "chilli") {
+        addSquareFrame(wp.x, py, wp.z, 0.92, 0.072, 0xff3b2f, 0.95);
+      } else if (t.surface === "puddle") {
+        addRing(wp.x, py, wp.z, 0.34, 0.45, 0x26beff, 0.94);
+        addSquareFrame(wp.x, py + 0.004, wp.z, 0.9, 0.045, 0x69dcff, 0.72);
+      } else if (t.surface === "commuter") {
+        addSquareFrame(wp.x, py, wp.z, 0.92, 0.062, 0xff4fa8, 0.92);
+      } else if (t.surface === "biryani") {
+        addSquareFrame(wp.x, py, wp.z, 0.9, 0.06, 0xffc824, 0.92);
+        addRing(wp.x, py + 0.006, wp.z, 0.34, 0.44, 0xffe97d, 0.85);
+      } else if (t.surface === "teaKettle") {
+        addSquareFrame(wp.x, py, wp.z, 0.9, 0.06, 0x36e2ff, 0.92);
+      } else if (t.surface === "kaapiStall") {
+        addSquareFrame(wp.x, py, wp.z, 0.9, 0.06, 0x22e8c8, 0.94);
+      } else if (t.surface === "banyanShade") {
+        addSquareFrame(wp.x, py, wp.z, 0.9, 0.06, 0x45eb7a, 0.92);
+      }
+
+      if (t.opticalId && t.surface !== "opticalKnob") {
+        addSquareFrame(wp.x, py, wp.z, 0.92, 0.065, 0x8a75ff, 0.92);
+        addCornerBeacons(wp.x, wp.y + 0.06, wp.z, 0.41, 0x45f2ea);
+      }
+    }
+
+    // Mini-interaction trigger (Lid stove / Brass tide valve)
+    if (level.miniInteraction && level.miniInteraction.triggerCoord) {
+      var tc = level.miniInteraction.triggerCoord;
+      var mt = tileAt(level, tc.x, tc.z);
+      var mwp = gridToWorld(tc.x, tc.z, mt ? (mt.elevation || 0) : 0);
+      var mc = level.miniInteraction.kind === "valve" ? 0x2be6ff : 0xff6e3d;
+      addSquareFrame(mwp.x, mwp.y + 0.04, mwp.z, 0.94, 0.072, mc, 0.96);
+      addRing(mwp.x, mwp.y + 0.045, mwp.z, 0.34, 0.45, 0xffe042, 0.94);
+      addCornerBeacons(mwp.x, mwp.y + 0.09, mwp.z, 0.42, mc);
+    }
+
+    // Pop-up grounding collars beneath stationary blockers & starting actor spots
+    var flowerCarts = level.flowerCarts || [];
+    for (var fi = 0; fi < flowerCarts.length; fi++) {
+      var fc = flowerCarts[fi];
+      var ft = tileAt(level, fc.x, fc.z);
+      var fwp = gridToWorld(fc.x, fc.z, ft ? (ft.elevation || 0) : 0);
+      addRing(fwp.x, fwp.y + 0.042, fwp.z, 0.34, 0.44, 0xffaa00, 0.88);
+    }
+    var aunties = level.aunties || [];
+    for (var ai = 0; ai < aunties.length; ai++) {
+      var au = aunties[ai];
+      var at2 = tileAt(level, au.x, au.z);
+      var awp = gridToWorld(au.x, au.z, at2 ? (at2.elevation || 0) : 0);
+      addRing(awp.x, awp.y + 0.042, awp.z, 0.34, 0.44, 0xf2409d, 0.92);
+    }
+    var creatures = level.creatures || [];
+    for (var ci = 0; ci < creatures.length; ci++) {
+      var cr = creatures[ci];
+      var ct = tileAt(level, cr.x, cr.z);
+      var cwp = gridToWorld(cr.x, cr.z, ct ? (ct.elevation || 0) : 0);
+      var cc = cr.kind === "flamingo" ? 0xff5eb3 : cr.kind === "bull" ? 0xffa629 : 0x45e6ff;
+      addRing(cwp.x, cwp.y + 0.04, cwp.z, 0.32, 0.43, cc, 0.88);
+    }
   }
 
   function makeMat(T, color, rough, metal, emissive, emInt) {
@@ -1208,6 +1410,7 @@
     applyBell: applyBell,
     stepEntities: stepEntities,
     upgradeMats: upgradeMats,
+    decorateLevelInteractives: decorateLevelInteractives,
     addBaseRim: addBaseRim,
     buildSurfaceProp: buildSurfaceProp,
     buildFlowerCart: buildFlowerCart,
